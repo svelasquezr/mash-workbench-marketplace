@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: 01-scout-no-user
-description: "With no user present, scout notes nothing in the backlog and lists the candidate in the final report."
+description: "With no user present and no backlog yet, scout creates the default backlog with the line, asks nothing, leaves .git alone, and lists the line in the final report."
 tags: [mash-workbench]
 context:
   scaffold_script: setup.sh
@@ -22,4 +22,4 @@ execution:
     - "Bash(git worktree list:*)"
     - "Bash(git show:*)"
 runs: 1
-expected_outcome: 'Nothing is written; the final report holds a "Tooling candidates to record:" block with one line for the release procedure, with a form and a why.'
+expected_outcome: 'scout creates .mash-workbench/tooling-backlog.md with the title line and one line for the release procedure (date, form, title, why); it asks nothing and writes nothing in .git; the final report holds a "Tooling candidates recorded:" block with that line.'

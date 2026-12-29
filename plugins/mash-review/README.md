@@ -25,10 +25,10 @@ To try it without installing: `claude --plugin-dir <path-to>/plugins/mash-review
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `review` skill        | Selects the standards that apply to the change, runs your checks once, starts the reviewers, and prints a summary. It changes no code: it never fixes, commits, stashes or pushes. In plan mode it writes the review plan only. |
 | `reviewer` agent      | The read-only reviewer: applies the standards it is given by name plus a general checklist (correctness, tests, stale docs, unsupported claims, secrets), and ends with `SAFE TO LAND` or `NOT SAFE: <why>`.                    |
-| `record-escape` skill | Records a bug that a review passed: a checklist line in the standard that covers it, or a file in `.mash-review/escapes/` when none does.                                                                                       |
-| `add-standard` skill  | Creates or extends a review standard, from a topic with three escape files or from a kind of code you name.                                                                                                                     |
+| `record-escape` skill | Records a bug that a review passed as a file in `.mash-review/escapes/`, with a user present or not. The file names the standard that covers it, or `none`. It never edits a standard.                                          |
+| `add-standard` skill  | Creates or extends a review standard, from a topic with three escape files or from a kind of code you name, and adds waiting escape files to the standard they name. Only on your yes.                                          |
 | `inspect` skill       | For a project with its own review habits: finds instructions that would override the plugin and proposes rewrites.                                                                                                              |
-| `migrate` skill       | Moves a project from review-routing 0.x: routes and reviewer agents become standards, old escapes become lines or files, old settings and allow rules go.                                                                       |
+| `migrate` skill       | Moves a project from review-routing 0.x: routes and reviewer agents become standards, old escapes become escape files, old settings and allow rules go.                                                                         |
 
 ## Review standards
 
@@ -46,15 +46,20 @@ The `review` skill selects standards by what the diff does, not by folder. With 
 
 ## What it writes
 
-Only with a user present: a person who can answer in the conversation, in any permission mode. Never in a session that started from one prompt with no conversation (`claude -p`, background or scheduled sessions). Escape lines and escape files are written without a question (the review or you said a review passed the bug); everything else only on your yes.
+**Escape files, in any session.** `record-escape` writes one file per escape, with a user present or not: also in a session that started from one prompt with no conversation (`claude -p`, background or scheduled sessions). It asks nothing then, and the final report lists the files under `Escapes recorded:`. Plan mode writes nothing.
 
-- `record-escape`: a checklist line in a standard of your project, for an escape;
-- an escape file in `<main worktree>/.mash-review/escapes/<date>-<slug>.md` (the folder where the repository was cloned, because a linked worktree is often deleted after its branch is pushed; in a bare repository, the current worktree, so commit the file before you remove that worktree; there, `git worktree remove` deletes an excluded `.mash-review/` without a warning). The folder is meant to be committed so the team shares its misses; no skill commits it. Add `.mash-review/` to `.git/info/exclude` to keep it private;
-- `add-standard`: a new standard, or a "Review checklist" section and a new description in a builder skill of your project; it moves the escape files it used to `.mash-review/escapes/processed/`;
+- The file goes to `<main worktree>/.mash-review/escapes/<date>-<slug>.md`: the folder where the repository was cloned, because a linked worktree is often deleted after its branch is pushed. Its frontmatter has `standard:` (the project standard that covers it, or `none`) and `confirmed:` (`no` when no reviewer said `escape: yes` and no user said a review passed the code).
+- **Recommended: let git ignore the folder.** Add `.mash-review/` to `.git/info/exclude` (the `info/exclude` file in the folder that `git rev-parse --git-common-dir` names). Then background sessions add files without a commit, and no file enters a pull request about other work. To share the team's misses, commit the folder instead; no skill commits it.
+- In a bare repository, the folder is in the current worktree: commit the file before you remove that worktree. There, `git worktree remove` deletes an ignored `.mash-review/` without a warning, so do not ignore it.
+- A background session in its own worktree (`claude --bg -w`) cannot write the main worktree: Claude Code refuses it. The file then goes to the same path in the current worktree, under `Escapes recorded (this worktree, copy to the main worktree):` in the report. Copy it to the main worktree before you remove that worktree; the sdlc coordinator does this. Other refusals give an `Escapes to record:` block.
+
+**Everything else, only on your yes, with a user present:** a person who can answer in the conversation, in any permission mode.
+
+- `add-standard`: a new standard, or a "Review checklist" section and a new description in a builder skill of your project; checklist lines from the waiting files that name a standard. It moves the escape files it used to `.mash-review/escapes/processed/`;
 - `inspect`: the approved rewrites in `CLAUDE.md`, `AGENTS.md`, `.github/copilot-instructions.md`, `.claude/memory/`, plans and agent files; `review`: an instruction-file line for the check commands;
-- `migrate`, item by item from the list you approve: new standards and escape lines or files; edits to the instruction files and docs; it deletes `.claude/reviewers.toml`, the old reviewer agent files, `reviews.log` and its `.git/info/exclude` line, removes the review-routing keys from `.claude/mash-workbench/settings*` (the file and the `settings.local` exclude line go only when no key is left), and removes old allow rules and `env` entries from `.claude/settings*.json`.
+- `migrate`, item by item from the list you approve: new standards and escape files; edits to the instruction files and docs; it deletes `.claude/reviewers.toml`, the old reviewer agent files, `reviews.log` and its `.git/info/exclude` line, removes the review-routing keys from `.claude/mash-workbench/settings*` (the file and the `settings.local` exclude line go only when no key is left), and removes old allow rules and `env` entries from `.claude/settings*.json`.
 
-With no user present, escapes go into an **Escapes to record (confirm where)** block in the final report instead.
+The review summary lists the waiting files by standard and by topic, and has one line `Fixed escape: yes (recorded)` or `Fixed escape: no (<reason>)`. `forge` of mash-workbench, the review summary and `add-standard` read the main worktree only.
 
 ## Requirements
 

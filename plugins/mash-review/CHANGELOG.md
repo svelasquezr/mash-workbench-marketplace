@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 1.2.0 - 2026-12-29
+
+Every escape is now a file, and a session with no user present writes it. The reasons are in `docs/decisions/0009-record-tooling-candidates-and-escapes-with-no-user-present.md` in the marketplace repository.
+
+**Do this after you update.** Recommended: add `.mash-review/` to `.git/info/exclude` (the `info/exclude` file in the folder that `git rev-parse --git-common-dir` names), so background sessions add escape files without a commit. Do not do this in a bare repository: there `git worktree remove` deletes an ignored folder without a warning.
+
+**Changed.**
+
+- `record-escape` writes every escape as a file in `<main worktree>/.mash-review/escapes/`, and no longer edits a standard. The file has two new frontmatter lines: `standard:` (the project review standard that covers the bug, or `none`) and `confirmed:` (`no` when no reviewer said `escape: yes` and no user said a review passed the code).
+- `add-standard` shows the waiting files that name an existing standard, and on your yes adds one checklist line each under "Project checks" and moves the file to `processed/`. It still writes nothing without your yes.
+- The offer of a new standard at exactly 3 or 5 files on a topic counts only files with `standard: none` (a file with no `standard:` line counts as `none`), and comes only with a user present.
+- The review summary lists the waiting files by standard and by topic, and has one line `Fixed escape: yes (recorded)` or `Fixed escape: no (<reason>)`.
+- Working-tree mode also leaves out `.mash-workbench/`.
+- `migrate` turns old escapes into escape files with `standard:` and `confirmed: no`, and no longer turns them into checklist lines: `add-standard` does that later, on your yes.
+- The README now recommends that git ignores `.mash-review/`, outside a bare repository.
+
+**Fixed.**
+
+- Conditions: a session with no user present, such as a background session, finds a review escape. Incorrect result: `record-escape` wrote nothing and put an "Escapes to record (confirm where)" block in the final report. No reader acted on that block, so the escape was lost. Expected result: the session writes the escape file, asks nothing, and the final report lists the file under `Escapes recorded:`.
+- Conditions: a background session runs in its own worktree (`claude --bg -w`), and Claude Code refuses each write to the main worktree. Incorrect result: the escape was not recorded. Expected result: `record-escape` writes the same path in the current worktree with the edit tool, and the report lists it under `Escapes recorded (this worktree, copy to the main worktree):`. The session that started it copies the file before it removes the worktree. A session with no such coordinator loses the file with the worktree.
+
 ## 1.1.0 - 2026-11-25
 
 **Changed.**

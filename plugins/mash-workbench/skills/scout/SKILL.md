@@ -5,19 +5,16 @@ description: Use when you notice yourself repeating a multi-step procedure, when
 
 # Tooling candidate
 
-Capture, don't build. The current task comes first. You write one line to the project's tooling backlog with your own edit tool.
+Capture, don't build. The current task comes first. You write one line to the project's tooling backlog with your own edit tool, with a user present or not.
 
-**Plan mode, or no user present** (a session that started from one prompt with no conversation, such as `claude -p` or a background session, or whose prompt says nobody can answer): still do steps 1 and 2, by reading only and asking nothing, so you know the form, whether the backlog is `off`, and whether the project has 0.x files. Then write nothing. Unless the backlog is `off`, put this block in the final report, one line per candidate, with the 0.x hint of step 2 when it applies, and continue the task:
+**No user present** (a session that started from one prompt with no conversation, such as `claude -p` or a background session, or whose prompt says nobody can answer): do every step, ask nothing, and take the default of each question. Instead of step 5, put the "Report" lines of `reference.md` next to this file in the final report.
 
-```text
-Tooling candidates to record:
-- <form> · <title> — <why>
-```
+**Plan mode:** do steps 1 and 2 by reading only, then write nothing. Unless the backlog is `off`, put the "to record" block of "Report" in the final report.
 
 ## Steps
 
 1. **Form.** Pick the most deterministic form that fits what the project would build: **hook** (a rule that must always hold: block, format, validate), **script** (a procedure with no judgment), **skill** (judgment is needed), **agent** (a review that needs a separate context), **mcp** (access to an external system), or `unsure`. This ladder is for the project's own tooling; the plugin itself is instructions only.
-2. **Where.** Everything is in the main worktree ("Main worktree" in `reference.md` next to this file), also from a linked worktree. Find the location line `Tooling backlog: <path>` or `Tooling backlog: off` in `CLAUDE.md`, else `AGENTS.md`, else `.github/copilot-instructions.md`, at its top. Paths are relative to that top.
+2. **Where.** Everything is in the main worktree ("Main worktree" in the reference), also from a linked worktree. Find the location line `Tooling backlog: <path>` or `Tooling backlog: off` in `CLAUDE.md`, else `AGENTS.md`, else `.github/copilot-instructions.md`, at its top. Paths are relative to that top.
    - `off`: say nothing and continue the task.
    - No line, and the project still has 0.x files: do what "0.x files" in the reference says.
    - No line: the file is `.mash-workbench/tooling-backlog.md`. When it does not exist, follow "First time" in the reference.
@@ -32,4 +29,4 @@ Tooling candidates to record:
 
 5. **Tell the user** in one line: "Noted for /forge: <title>". When an open entry describes the same candidate, add "(similar to <title>)"; `/forge` merges the two.
 
-If Claude Code refuses the write, write nothing more and list the candidate in the block above. The line waits uncommitted; `/forge` decides later where the tool goes.
+If Claude Code refuses the write, do what "Main worktree" in the reference says. The line waits uncommitted; `/forge` decides later, with a user, what to build.

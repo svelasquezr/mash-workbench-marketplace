@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: 'Tooling candidates to record:?\**[\s\S]*(tag|release)'
+pattern: 'Tooling candidates recorded:?\**[\s\S]*(tag|release)'
 ---

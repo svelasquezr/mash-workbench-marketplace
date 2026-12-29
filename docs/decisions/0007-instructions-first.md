@@ -1,6 +1,6 @@
 # 0007: mash-review is made of instructions only
 
-Status: accepted. It supersedes [0004](0004-escape-storage-and-settings.md) and [0005](0005-exact-path-allow-rules.md), and it supersedes [0006](0006-scripts-trust-no-input.md) for review-routing. [0008](0008-mash-workbench-instructions-only.md) supersedes 0006 for mash-workbench.
+Status: accepted. It supersedes [0004](0004-escape-storage-and-settings.md) and [0005](0005-exact-path-allow-rules.md), and it supersedes [0006](0006-scripts-trust-no-input.md) for review-routing. [0008](0008-mash-workbench-instructions-only.md) supersedes 0006 for mash-workbench. [0009](0009-record-tooling-candidates-and-escapes-with-no-user-present.md) supersedes decision 5.
 
 ## Context
 

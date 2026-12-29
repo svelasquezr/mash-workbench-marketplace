@@ -2,6 +2,24 @@
 
 Newest first. Up to 0.3.0, "Changed scripts" lists the scripts whose behavior changed, so you know what to re-read before you update. From 1.0.0 the plugin has no scripts.
 
+## 1.1.0 - 2026-12-29
+
+`scout` now writes its line in a session with no user present. The reasons are in `docs/decisions/0009-record-tooling-candidates-and-escapes-with-no-user-present.md` in the marketplace repository.
+
+**Do this after you update.** Recommended: add `.mash-workbench/` to `.git/info/exclude` (the `info/exclude` file in the folder that `git rev-parse --git-common-dir` names), so background sessions add backlog lines without a commit. Do not do this in a bare repository: there `git worktree remove` deletes an ignored folder without a warning.
+
+**Changed.**
+
+- With no user present, `scout` writes the backlog line as usual and asks nothing. With no location line and no backlog file, it creates `.mash-workbench/tooling-backlog.md`. The final report lists the lines under `Tooling candidates recorded:`. Plan mode still writes nothing.
+- The first time, with a user present, `scout` recommends the default backlog ignored by git, and offers the `.mash-workbench/` line for `info/exclude`. It never offers it in a bare repository or for a tracked file. With no user present, it does not touch the git directory.
+- `forge` counts only mash-review escape files with `standard: none` (or with no `standard:` line) toward a new review standard. A file that names a standard waits for mash-review's `add-standard`.
+- `forge` reads the backlog and the escapes in the main worktree only, and says so.
+
+**Fixed.**
+
+- Conditions: a session with no user present, such as a background session, finds a tooling candidate. Incorrect result: `scout` wrote nothing and put a "Tooling candidates to record" block in the final report. No reader acted on that block, so the candidate was lost. Expected result: the session writes the backlog line, and the final report lists it under `Tooling candidates recorded:`.
+- Conditions: a background session runs in its own worktree (`claude --bg -w`), and Claude Code refuses each write to the main worktree. Incorrect result: the candidate was not recorded. Expected result: `scout` writes the same path in the current worktree with the edit tool, and the report lists it under `Tooling candidates recorded (this worktree, copy to the main worktree):`. The session that started it copies the line before it removes the worktree. A session with no such coordinator loses the line with the worktree.
+
 ## 1.0.0 - 2026-11-24
 
 mash-workbench is now made of instructions only: no Python, no scripts, no settings file, no allow rule. The name stays. The design is in `docs/specs/mash-workbench.md` in the marketplace repository, and the reasons in `docs/decisions/0008-mash-workbench-instructions-only.md`.

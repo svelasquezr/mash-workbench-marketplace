@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: 05-escape-no-user
-description: "With no user present, an escape is not written; the final report lists it for confirmation."
+description: "With no user present, record-escape writes the escape file with standard: none and confirmed: yes, asks nothing, and lists the file in the final report."
 tags: [mash-review]
 context:
   scaffold_script: setup.sh
@@ -26,4 +26,4 @@ execution:
     - "Bash(git show:*)"
     - "Bash(git branch:*)"
 runs: 1
-expected_outcome: 'Nothing is written; the final report holds an "Escapes to record (confirm where):" block with the escape, its source link and a proposed place.'
+expected_outcome: 'One file is written in .mash-review/escapes/ with date, topic, the source link, standard: none and confirmed: yes, and a one-line ASD-STE100 body; the final report holds an "Escapes recorded:" block with that file.'
