@@ -17,13 +17,13 @@ A project's own instructions outrank a plugin's skills, so an old review rule in
 
 ## Rules
 
-| Rule                                                | Text that breaks it                                                                                           |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| The `review` skill starts the reviewers             | "dispatch the X reviewer", "run these agents in parallel", a hand-made reviewer list                          |
-| A reviewer never runs on Haiku                      | `haiku`, "a cheap model for reviews" in review text                                                           |
-| A review changes no code                            | "review and fix", "fix the findings and commit", "auto-fix" as a review step                                  |
-| Checks run once, before the reviewers               | "reviewers run the tests", a reviewer brief that runs the suite                                               |
-| Every escape is a file in `.mash-review/escapes/`   | another escape ledger or a rule to put escapes in an instruction file                                         |
-| Standards are skills with a `description`           | review rules only in an agent file or a long instruction-file section: offer to move them with `add-standard` |
+| Rule                                              | Text that breaks it                                                                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| The `review` skill starts the reviewers           | "dispatch the X reviewer", "run these agents in parallel", a hand-made reviewer list                          |
+| A reviewer never runs on Haiku                    | `haiku`, "a cheap model for reviews" in review text                                                           |
+| A review changes no code                          | "review and fix", "fix the findings and commit", "auto-fix" as a review step                                  |
+| Checks run once, before the reviewers             | "reviewers run the tests", a reviewer brief that runs the suite                                               |
+| Every escape is a file in `.mash-review/escapes/` | another escape ledger or a rule to put escapes in an instruction file                                         |
+| Standards are skills with a `description`         | review rules only in an agent file or a long instruction-file section: offer to move them with `add-standard` |
 
 Text that picks a reviewer model other than `haiku`, for all reviews or for one kind of change (Sonnet for every review, Opus for security), is not a conflict: the review skill follows it. A rule the user wants to keep stays: the project's text outranks the plugin.
