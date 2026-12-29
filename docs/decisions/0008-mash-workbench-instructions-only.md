@@ -1,6 +1,6 @@
 # 0008: mash-workbench is made of instructions only
 
-Status: accepted. It supersedes [0006](0006-scripts-trust-no-input.md) for mash-workbench. With [0007](0007-instructions-first.md), no plugin of this marketplace has scripts, so 0006 applies to no plugin. [0009](0009-record-tooling-candidates-and-escapes-with-no-user-present.md) supersedes decision 5.
+Status: accepted. It supersedes [0006](0006-scripts-trust-no-input.md) for mash-workbench. With [0007](0007-instructions-first.md), no plugin of this marketplace has scripts, so 0006 applies to no plugin. [0009](0009-record-tooling-candidates-and-escapes-with-no-user-present.md) supersedes decisions 5 and 7.
 
 ## Context
 

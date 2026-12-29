@@ -16,6 +16,7 @@ With no user present, the final report gets one block for the files this session
 ```text
 Escapes recorded:
 - <path from the top of the main worktree> | topic: <topic> | standard: <skill name, or none> | confirmed: yes|no
+- already recorded: <path of the existing file>
 
 Escapes to record:
 - <one-line summary> | source: <link or none> | topic: <topic> | standard: <skill name, or none> | confirmed: yes|no

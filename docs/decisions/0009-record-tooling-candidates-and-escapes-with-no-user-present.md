@@ -1,6 +1,6 @@
 # 0009: scout and record-escape record with no user present
 
-Status: accepted, 2026-12-29. It supersedes decision 5 of [0007](0007-instructions-first.md) ("Escapes are checklist lines") and decision 5 of [0008](0008-mash-workbench-instructions-only.md) ("No user, no write"). The other decisions of 0007 and 0008 stay.
+Status: accepted, 2026-12-29. It supersedes decision 5 of [0007](0007-instructions-first.md) ("Escapes are checklist lines"), and decisions 5 ("No user, no write") and 7 ("forge reads mash-review") of [0008](0008-mash-workbench-instructions-only.md). The other decisions of 0007 and 0008 stay.
 
 ## Context
 
@@ -11,12 +11,12 @@ Status: accepted, 2026-12-29. It supersedes decision 5 of [0007](0007-instructio
 
 ## Decision
 
-1. **Any session records.** `scout` writes the backlog line, and `record-escape` writes the escape file, with a user present or not. With no user present, they ask nothing. The final report lists each record: `Tooling candidates recorded:` and `Escapes recorded:`, one line each. Plan mode still writes nothing.
+1. **Any session records.** `scout` writes the backlog line, and `record-escape` writes the escape file, with a user present or not. With no user present, they ask nothing. The permission mode must still allow the edit: in the default mode with no user present (`claude -p`), Claude Code refuses it, and the report gives the "to record" block. The final report lists each record: `Tooling candidates recorded:` and `Escapes recorded:`, one line each. Plan mode still writes nothing.
 2. **Every escape is a file.** `record-escape` writes each escape to `<main worktree>/.mash-review/escapes/`. It no longer edits a standard. The file has `standard: <review standard skill name, or none>` and `confirmed: yes|no`. `confirmed: no` means that no reviewer said `escape: yes` and no user answered "did a review pass this code?".
-3. **Owner approval builds.** Only two actions need the user: `forge` builds a tool, and `add-standard` writes or changes a review standard. `add-standard` adds a waiting file that names a standard as one checklist line of that standard, on the user's yes. Then it moves the file to `processed/`.
-4. **Counts use `standard: none`.** The offer of a new standard at exactly 3 or 5 files on a topic, and the `forge` row for a topic with 3 or more files, count only files with `standard: none`. A file with no `standard:` line, from an earlier version, counts as `none`. The offer comes only with a user present.
+3. **Owner approval builds.** In the record flow, only two actions need the user: `forge` builds a tool, and `add-standard` writes or changes a review standard. `add-standard` adds a waiting file that names a standard as one checklist line of that standard, on the user's yes. Then it moves the file to `processed/`.
+4. **Counts use `standard: none`.** This changes decision 7 of 0008. The offer of a new standard at exactly 3 or 5 files on a topic, and the `forge` row for a topic with 3 or more files, count only files with `standard: none`. A file with no `standard:` line, from an earlier version, counts as `none`. The offer comes only with a user present.
 5. **Recommended setup: ignored folders.** The project ignores `.mash-workbench/` and `.mash-review/` in git. `scout` offers the `.mash-workbench/` line for `info/exclude` only with a user present, never in a bare repository, and never when the file is tracked. With no user present, `scout` does not touch the git directory.
-6. **The fallback for a refused write to the main worktree.** Claude Code can refuse the write to the main worktree from a linked worktree. Then `scout` and `record-escape` write the same relative path in the current worktree, with the edit tool, never through a shell command. The report says `Tooling candidates recorded (this worktree, copy to the main worktree):` or `Escapes recorded (this worktree, copy to the main worktree):`. The session that started this session copies the records to the main worktree before it removes the worktree. Any other refusal keeps the old "to record" block in the report.
+6. **The fallback for a refused write to the main worktree.** Claude Code can refuse the write to the main worktree from a linked worktree, with no user present. Then `scout` and `record-escape` write the same relative path in the current worktree, with the edit tool, never through a shell command. The report says `Tooling candidates recorded (this worktree, copy to the main worktree):` or `Escapes recorded (this worktree, copy to the main worktree):`. The session that started this session copies the records to the main worktree before it removes the worktree. With a user present, a no at the permission prompt means that nothing is written. The session does not stage or commit the fallback file. Any other refusal keeps the old "to record" block in the report.
 7. **The readers read the main worktree only.** `forge`, the review summary and `add-standard` read the records in the main worktree only, and they say so.
 
 ## Diagram
@@ -52,6 +52,7 @@ flowchart TD
 - Pros: the `confirmed:` field keeps unconfirmed escapes visible. A user can drop them later.
 - Pros: the review summary lists waiting files by standard and by topic, and its line `Fixed escape:` shows a skipped step.
 - Cons: more files wait for a user. A project that never runs `add-standard` or `/forge` gets a long list of waiting records.
+- Cons: in the default permission mode, `claude -p` still cannot write. A project that wants records from such sessions allows edits in the two folders.
 - Cons: with no user present, the model alone decides "is it a behavior bug?" and "which standard covers it?". A wrong `standard:` keeps a file out of the topic count until a user corrects it.
 - Cons: the fallback has a cost. A session with no coordinator loses the records in its worktree when that worktree is removed.
 - Cons: in an ignored folder, the records stay on one machine. A team that wants to share them commits the folders, and then the records of a linked worktree wait as uncommitted changes there.

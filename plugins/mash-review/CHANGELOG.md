@@ -10,7 +10,7 @@ Every escape is now a file, and a session with no user present writes it. The re
 
 **Changed.**
 
-- `record-escape` writes every escape as a file in `<main worktree>/.mash-review/escapes/`, and no longer edits a standard. The file has two new frontmatter lines: `standard:` (the project review standard that covers the bug, or `none`) and `confirmed:` (`no` when no reviewer said `escape: yes` and no user said a review passed the code).
+- `record-escape` writes every escape as a file in `<main worktree>/.mash-review/escapes/`, and no longer edits a standard. The write still needs the permission mode to allow it: in the default mode with no user present (`claude -p`), Claude Code refuses it and the report gives an `Escapes to record:` block. Use `acceptEdits` or auto mode, or an allow rule for edits in `.mash-review/`, for such sessions. Before it writes, it looks for a file with the same source or the same bug, and writes nothing when one exists. The file has two new frontmatter lines: `standard:` (the project review standard that covers the bug, or `none`) and `confirmed:` (`no` when no reviewer said `escape: yes` and no user said a review passed the code).
 - `add-standard` shows the waiting files that name an existing standard, and on your yes adds one checklist line each under "Project checks" and moves the file to `processed/`. It still writes nothing without your yes.
 - The offer of a new standard at exactly 3 or 5 files on a topic counts only files with `standard: none` (a file with no `standard:` line counts as `none`), and comes only with a user present.
 - The review summary lists the waiting files by standard and by topic, and has one line `Fixed escape: yes (recorded)` or `Fixed escape: no (<reason>)`.

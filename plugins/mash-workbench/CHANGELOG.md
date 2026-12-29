@@ -10,7 +10,7 @@ Newest first. Up to 0.3.0, "Changed scripts" lists the scripts whose behavior ch
 
 **Changed.**
 
-- With no user present, `scout` writes the backlog line as usual and asks nothing. With no location line and no backlog file, it creates `.mash-workbench/tooling-backlog.md`. The final report lists the lines under `Tooling candidates recorded:`. Plan mode still writes nothing.
+- With no user present, `scout` writes the backlog line as usual and asks nothing. With no location line and no backlog file, it creates `.mash-workbench/tooling-backlog.md`. The final report lists the lines under `Tooling candidates recorded:`. Plan mode still writes nothing. The write still needs the permission mode to allow it: in the default mode with no user present (`claude -p`), Claude Code refuses it and the report gives the `Tooling candidates to record:` block. Use `acceptEdits` or auto mode, or an allow rule for edits in `.mash-workbench/`, for such sessions.
 - The first time, with a user present, `scout` recommends the default backlog ignored by git, and offers the `.mash-workbench/` line for `info/exclude`. It never offers it in a bare repository or for a tracked file. With no user present, it does not touch the git directory.
 - `forge` counts only mash-review escape files with `standard: none` (or with no `standard:` line) toward a new review standard. A file that names a standard waits for mash-review's `add-standard`.
 - `forge` reads the backlog and the escapes in the main worktree only, and says so.

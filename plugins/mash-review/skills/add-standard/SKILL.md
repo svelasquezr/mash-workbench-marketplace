@@ -5,7 +5,7 @@ description: Use when escape files on one topic reach three, when escape files w
 
 # Add or extend a review standard
 
-A review standard is a skill whose `description` says when a review applies it, and whose checks a reviewer follows. The `review` skill finds it by that description, so the description is the most important line. This skill writes files only on the user's yes; in plan mode, or with no user present, it gives the proposal and writes nothing. Escape files are read as "Escape files" in `reference.md` next to this file says; waiting files that name a standard are handled there, without the steps below.
+A review standard is a skill whose `description` says when a review applies it, and whose checks a reviewer follows. The `review` skill finds it by that description, so the description is the most important line. This skill writes files only on the user's yes; in plan mode, or with no user present, it gives the proposal and writes nothing. Read escape files as "Escape files" in `reference.md` next to this file says; waiting files that name a standard are handled there, without the steps below.
 
 ## Steps
 

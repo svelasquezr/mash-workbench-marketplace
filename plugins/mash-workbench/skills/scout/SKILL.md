@@ -9,7 +9,7 @@ Capture, don't build. The current task comes first. You write one line to the pr
 
 **No user present** (a session that started from one prompt with no conversation, such as `claude -p` or a background session, or whose prompt says nobody can answer): do every step, ask nothing, and take the default of each question. Instead of step 5, put the "Report" lines of `reference.md` next to this file in the final report.
 
-**Plan mode:** do steps 1 and 2 by reading only, then write nothing. Unless the backlog is `off`, put the "to record" block of "Report" in the final report.
+**Plan mode:** do steps 1 and 2 by reading only and asking nothing, then write nothing. Unless the backlog is `off`, put the "to record" block of "Report" in the final report.
 
 ## Steps
 

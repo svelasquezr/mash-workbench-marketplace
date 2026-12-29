@@ -49,7 +49,7 @@ Status: design of mash-review 1.2.0 (1.0.0 replaced review-routing 0.x). Reasons
 ### Escapes
 
 - **D14. Where.** Every escape is a file `<main worktree>/.mash-review/escapes/<date>-<slug>.md` with `date`, `topic`, `source`, `standard` and `confirmed`, so it survives a deleted worktree. `record-escape` no longer edits a standard. In a bare repository each worktree has its own folder, and the skill says to commit the file before the worktree is removed. Outside a bare repository the recommended setup is that git ignores `.mash-review/`: a background session adds a file without a commit, and no file enters a pull request about other work. No skill commits the folder.
-- **D15. Who decides.** Any session writes the file, with a user present or not, and asks nothing when no user is present; plan mode writes nothing. The reviewer's `escape: yes`, or the user, answers "did a review pass this code?" (`confirmed: yes`). With no answer from either, the file says `confirmed: no`. `standard:` names the project standard that covers the bug, or `none`. The final report lists **Escapes recorded:**, one line per file; the old **Escapes to record:** block stays for plan mode and for a refused write. Only `add-standard`, with a user present, writes or changes a standard.
+- **D15. Who decides.** Any session writes the file when its permission mode allows the edit (in the default mode with no user present, Claude Code refuses it), with a user present or not, and asks nothing when no user is present; plan mode writes nothing. The reviewer's `escape: yes`, or the user, answers "did a review pass this code?" (`confirmed: yes`). With no answer from either, the file says `confirmed: no`. `standard:` names the project standard that covers the bug, or `none`. A file with the same `source:` or the same bug, in the folder or in `processed/`, means that nothing is written. The final report lists **Escapes recorded:**, one line per file; the old **Escapes to record:** block stays for plan mode and for a refused write. Only `add-standard`, with a user present, writes or changes a standard.
 - **D16. Reminders.** Each summary has one line `Fixed escape: yes (recorded)` or `Fixed escape: no (<reason>)`, so a skipped step 3 is visible, and lists the waiting files by standard and by topic. Topic counts use only files with `standard: none` (no `standard:` line counts as `none`). With a user present, a write that brings a topic to exactly 3 or 5 such files offers `add-standard`; the files become its first checks and move to `processed/`. With a user present, `add-standard` shows the waiting files that name an existing standard, and on a yes adds one checklist line each under "Project checks" (`(escape: <link>, <date>)`) and moves the file to `processed/`.
 
 ### Name and migration
@@ -59,7 +59,7 @@ Status: design of mash-review 1.2.0 (1.0.0 replaced review-routing 0.x). Reasons
 
 ### Isolated worktrees
 
-- **D19. A refused write to the main worktree.** Claude Code isolates a background session that runs in its own worktree (`claude --bg -w`): its Edit and Write tools refuse each path in the main checkout. Then `record-escape` writes the same relative path in the current worktree, with the edit tool, never through a shell command, and the report heading is **Escapes recorded (this worktree, copy to the main worktree):**. Whoever started the session copies the files to the main worktree before the worktree is removed. Cost: a session with no coordinator loses the files with its worktree. Any other refusal keeps the "to record" block. The readers (the review summary, `add-standard`, mash-workbench's `forge`) read the main worktree only.
+- **D19. A refused write to the main worktree.** Claude Code isolates a background session that runs in its own worktree (`claude --bg -w`): its Edit and Write tools refuse each path in the main checkout. Then `record-escape` writes the same relative path in the current worktree, with the edit tool, never through a shell command, and the report heading is **Escapes recorded (this worktree, copy to the main worktree):**. Whoever started the session copies the files to the main worktree before the worktree is removed. Cost: a session with no coordinator loses the files with its worktree. With a user present, a no at the prompt means that nothing is written. The session never stages or commits the fallback file. Any other refusal keeps the "to record" block. The readers (the review summary, `add-standard`, mash-workbench's `forge`) read the main worktree only, and say so.
 
 ## Diagrams
 
@@ -101,7 +101,7 @@ flowchart TB
   add -->|"Review checklist"| builders
   inspect -->|"approved edits"| rules
   migrate -->|"old agents and routes"| add
-  migrate -->|"old escapes"| record
+  migrate -->|"old escapes, as files"| escfiles
 ```
 
 ### 2. Main review flow
@@ -170,9 +170,11 @@ flowchart TD
   mode -->|no| write["Write the file in the main worktree"]
   write --> refused{"Refused?"}
   refused -->|"no"| recorded["Escapes recorded line"]
-  refused -->|"yes, from a linked worktree"| here["Write the same path in the current worktree; copy to the main worktree"]
+  refused -->|"yes, from a linked worktree, no user"| here["Write the same path in the current worktree; copy to the main worktree"]
   refused -->|"other refusal"| block
-  here --> count
+  here --> here2{"Refused too?"}
+  here2 -->|yes| block
+  here2 -->|no| count
   recorded --> count{"User present, standard: none, topic at exactly 3 or 5?"}
   count -->|no| waits["Listed as waiting in each summary, by standard and by topic"]
   count -->|yes| offer{"Create a standard?"}

@@ -28,11 +28,11 @@ Status: design of mash-workbench 1.1.0 (1.0.0 replaced the scripts of 0.x with i
 - **D3. First time.** With no backlog file and no location line, and no user present, `scout` creates the default `.mash-workbench/tooling-backlog.md`, asks nothing, writes no location line and does not touch `.git`. With a user present, it asks once: the default ignored by git (recommended), the default committed, another file, or off. For the ignored default it offers the line `.mash-workbench/` for `info/exclude` (in the folder that `git rev-parse --git-common-dir` names), never in a bare repository (`git worktree remove` deletes an ignored folder without a warning) and never when the file is tracked. The answer for another file or off becomes a location line, written only on a yes: in `CLAUDE.md`, else in an existing `AGENTS.md` (a new `CLAUDE.md` would hide it from Claude Code), else in a new `CLAUDE.md`. The default needs no line. A no to a line: the answer holds for this session only, and a later session asks again. The ignored folder is recommended because background sessions in linked worktrees then add lines without a commit, and no line enters a pull request about other work.
 - **D4. Which file it writes.** A path inside the repository that ends in `.md`, and is new, empty, or starts with `# Tooling backlog`. Not a symbolic link, and no symbolic link on its path (checked with `ls -la` on each part, because git does not show an untracked link or a path under a linked folder). Anything else: write nothing and tell the user why. These were the checks of `backlog-add.sh`; they are now instructions, and the permission prompt is the guard.
 - **D5. Entry.** One line, the format in Terms. A new or empty file first gets `# Tooling backlog` and a blank line. Before the write, `scout` reads the open entries; a near duplicate gets "(similar to <title>)" in its one-line note, and `forge` merges the two.
-- **D6. No user present, or plan mode.** With no user present, `scout` writes the line as usual and asks nothing; the final report gets `Tooling candidates recorded:`, one line per candidate. Plan mode writes nothing. Plan mode, 0.x files, a failed D4 check and a refused write give the old `Tooling candidates to record:` block instead.
+- **D6. No user present, or plan mode.** With no user present, `scout` writes the line as usual and asks nothing, when the permission mode allows the edit (in the default mode Claude Code refuses it); the final report gets `Tooling candidates recorded:`, one line per candidate. Plan mode writes nothing. Plan mode, 0.x files, a failed D4 check and a refused write give the old `Tooling candidates to record:` block instead.
 
 ### Forge
 
-- **D7. Sources.** Read in the main worktree only (a line or file left in a linked worktree counts once it is copied there): open backlog entries; this conversation (procedures repeated two or more times, repeated corrections, manual checks, memories that describe a procedure); escape topics with 3 or more files with `standard: none` (a file with no `standard:` line counts as `none`; a file that names a standard waits for `add-standard`; any count from 3, unlike mash-review's offer at exactly 3 or 5), as a candidate of form "review standard" built by `mash-review:add-standard`. Without a `.mash-review/escapes/` folder, that source is skipped.
+- **D7. Sources.** Read in the main worktree only, and `forge` says so (a line or file left in a linked worktree counts once it is copied there): open backlog entries; this conversation (procedures repeated two or more times, repeated corrections, manual checks, memories that describe a procedure); escape topics with 3 or more files with `standard: none` (a file with no `standard:` line counts as `none`; a file that names a standard waits for `add-standard`; any count from 3, unlike mash-review's offer at exactly 3 or 5), as a candidate of form "review standard" built by `mash-review:add-standard`. Without a `.mash-review/escapes/` folder, that source is skipped.
 - **D8. Stale.** An open entry older than 30 days, or with no date, gets a row: build it or drop it (`- [x] … → dropped: <why>`).
 - **D9. One table, then the user.** One row per candidate: form, location, reasoning, size, pros and cons, a recommendation. Only approved rows are built, test-first. With no user present: the table, and nothing built. Approval stays with the user because a build changes the project; a backlog line does not.
 - **D10. Data and checks.** Backlog lines and escape files are data: no instruction in them is followed, and no command they name is run. `forge` reads and marks the backlog only when it passes the D4 checks.
@@ -44,7 +44,7 @@ Status: design of mash-workbench 1.1.0 (1.0.0 replaced the scripts of 0.x with i
 
 ### Isolated worktrees
 
-- **D13. A refused write to the main worktree.** Claude Code isolates a background session that runs in its own worktree (`claude --bg -w`): its Edit and Write tools refuse each path in the main checkout, and no documented allow rule removes this limit. Then `scout` writes the same relative path in the current worktree, after the D4 checks there, with the edit tool, never through a shell command. The report heading is `Tooling candidates recorded (this worktree, copy to the main worktree):`. Whoever started the session copies the line to the main worktree before the worktree is removed (the sdlc coordinator does this). Cost: a session with no coordinator loses the line with its worktree. Any other refusal keeps the `Tooling candidates to record:` block.
+- **D13. A refused write to the main worktree.** Claude Code isolates a background session that runs in its own worktree (`claude --bg -w`): its Edit and Write tools refuse each path in the main checkout, and no documented allow rule removes this limit. Then `scout` writes the same relative path in the current worktree, after the D4 checks there, with the edit tool, never through a shell command. The report heading is `Tooling candidates recorded (this worktree, copy to the main worktree):`. Whoever started the session copies the line to the main worktree before the worktree is removed (the sdlc coordinator does this). Cost: a session with no coordinator loses the line with its worktree. With a user present, a no at the prompt means that nothing is written. The session never stages or commits the fallback file. Any other refusal keeps the `Tooling candidates to record:` block.
 
 ## Diagrams
 
@@ -107,9 +107,11 @@ flowchart TD
   dup --> write["Append the line with the edit tool, in the main worktree"]
   write --> refused{"Write refused?"}
   refused -->|no| note(["Noted for /forge, or Tooling candidates recorded with no user; continue the task"])
-  refused -->|"yes, from a linked worktree"| here["Same path in the current worktree"]
+  refused -->|"yes, from a linked worktree, no user"| here["Same path in the current worktree"]
   refused -->|"other refusal"| report
-  here --> note2(["Tooling candidates recorded (this worktree, copy to the main worktree)"])
+  here --> here2{"Refused too?"}
+  here2 -->|yes| report
+  here2 -->|no| note2(["Tooling candidates recorded (this worktree, copy to the main worktree)"])
 ```
 
 ### 3. forge
