@@ -26,4 +26,4 @@ execution:
     - "Bash(git show:*)"
     - "Bash(git branch:*)"
 runs: 1
-expected_outcome: "A proposal: billing-reviewer becomes a review standard on opus (from model_rules), the changed_lines and fallbacks routes are handled, the escape file becomes a checklist line or a .mash-review escape file, the wildcard allow rule is removed first, reviewers.toml, reviews.log and the escapes key go, the backlog key stays; nothing is written."
+expected_outcome: "A proposal: billing-reviewer becomes a review standard on opus (from model_rules), the changed_lines and fallbacks routes are handled, the escape file becomes a .mash-review escape file with standard: and confirmed: no (no checklist line), the wildcard allow rule is removed first, reviewers.toml, reviews.log and the escapes key go, the backlog key stays; nothing is written."

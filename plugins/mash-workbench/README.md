@@ -23,11 +23,11 @@ To try it without installing: `claude --plugin-dir <path-to>/plugins/mash-workbe
    - [ ] 2026-10-14 · script · Check the lockfile matches CI's Python version — CI failed twice on a version the lockfile didn't pin
    ```
 
-   Each line records the date, a proposed form, a title, and **why** the candidate exists. Commit the file with the repo, so the reasons are reviewable and versioned. Every worktree writes to the main worktree's file, so a new line waits there as an uncommitted change; no skill commits it.
+   Each line records the date, a proposed form, a title, and **why** the candidate exists. Every worktree writes to the main worktree's file. The recommended setup is that git ignores `.mash-workbench/` (the first time, `scout` offers the line for `.git/info/exclude`), so background sessions add lines without a commit and no line enters a pull request about other work. To share the reasons with the team, commit the file instead; no skill commits it.
 
 2. **Forge**: the `forge` skill (`/mash-workbench:forge`; plain `/forge` also works unless another command has that name) reads the open backlog entries, the current session, and the review escapes of the mash-review plugin, then shows one table: form, where the tool should live, reasoning, rough size, pros and cons, and a recommendation. You pick which to build. It builds each approved item test-first, ticks it off with a pointer to where it now lives, and turns a promoted memory into a one-line pointer so the rule lives in one place.
 
-With no user present (`claude -p`, a background session) or in plan mode, `scout` writes nothing and lists the candidates under "Tooling candidates to record" in its final report, and `forge` gives its table and builds nothing.
+With no user present (`claude -p`, a background session), `scout` still writes the line, asks nothing, and lists it under `Tooling candidates recorded:` in its final report; with no backlog yet, it creates `.mash-workbench/tooling-backlog.md`. A background session in its own worktree (`claude --bg -w`) cannot write the main worktree: Claude Code refuses it. `scout` then writes the same path in the current worktree and lists the line under `Tooling candidates recorded (this worktree, copy to the main worktree):`; copy it before you remove that worktree (the sdlc coordinator does this). In the default permission mode with no user present (`claude -p`), Claude Code refuses an edit that needs a prompt: for records there, run such sessions in `acceptEdits` or auto mode, or add an allow rule for edits in `.mash-workbench/`. In plan mode, or when a write is refused for another reason, `scout` writes nothing and lists the candidates under `Tooling candidates to record:`. `forge` builds only what you approve: with no user present, it gives its table and builds nothing.
 
 ## Where the backlog is
 
@@ -37,7 +37,7 @@ With no user present (`claude -p`, a background session) or in plan mode, `scout
 Tooling backlog: docs/tooling/backlog.md
 ```
 
-`Tooling backlog: off` turns the backlog off. `scout` looks in `CLAUDE.md`, then `AGENTS.md`, then `.github/copilot-instructions.md`. The first time it has something to note and there is no backlog, it asks where to keep it, and writes the line only on your yes: in `CLAUDE.md`, or in `AGENTS.md` when the project has no `CLAUDE.md` (a new `CLAUDE.md` would stop Claude Code from loading `AGENTS.md`).
+`Tooling backlog: off` turns the backlog off. `scout` looks in `CLAUDE.md`, then `AGENTS.md`, then `.github/copilot-instructions.md`. The first time it has something to note and there is no backlog, it asks where to keep it (with no user present, it takes the default), and writes the line only on your yes: in `CLAUDE.md`, or in `AGENTS.md` when the project has no `CLAUDE.md` (a new `CLAUDE.md` would stop Claude Code from loading `AGENTS.md`).
 
 ## Deterministic first
 
@@ -84,11 +84,11 @@ mash-workbench's difference: one backlog with a reason per entry, a deterministi
 
 The plugin has no hooks and no scripts, so nothing runs on its own and nothing runs outside the session. What the skills tell Claude to write:
 
-- `scout`: one line in the backlog file, and the title line of a new backlog. Only a `.md` file inside the repository that is new, empty, or starts with `# Tooling backlog`; never through a symbolic link. A `Tooling backlog:` line in an instruction file, only on your yes.
+- `scout`: one line in the backlog file, and the title line of a new backlog, with a user present or not. With your yes, the line `.mash-workbench/` in `.git/info/exclude` (never in a bare repository). Only a `.md` file inside the repository that is new, empty, or starts with `# Tooling backlog`; never through a symbolic link. A `Tooling backlog:` line in an instruction file, only on your yes.
 - `forge`: `- [x]` marks in the backlog, and the tooling you approve. It reads the backlog only when the file passes the same checks.
 - `migrate`: the items of its proposal that you approve: a location line, a moved backlog file, removed settings files, exclude lines and allow rules.
 
-The permission prompt. In the default permission mode Claude Code asks you before each edit, and before a write outside the session's folder (from a linked worktree, the backlog is in the main worktree). In `acceptEdits`, auto or `bypassPermissions` mode, or with an allow rule for edits, it does not ask: then only the skill's own checks stand between a committed `Tooling backlog:` line and the file it names. A session with no user writes nothing.
+The permission prompt. In the default permission mode Claude Code asks you before each edit, and before a write outside the session's folder (from a linked worktree, the backlog is in the main worktree). In `acceptEdits`, auto or `bypassPermissions` mode, or with an allow rule for edits, it does not ask: then only the skill's own checks stand between a committed `Tooling backlog:` line and the file it names. A session with no user writes only the backlog line.
 
 Read the skills before you install: `skills/*/SKILL.md` and `reference.md`. A prompt you can paste into your own agent (the installed copy is in `~/.claude/plugins/cache/mash-workbench-marketplace/mash-workbench/<version>/`):
 

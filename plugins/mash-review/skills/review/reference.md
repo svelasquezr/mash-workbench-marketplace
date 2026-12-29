@@ -21,9 +21,11 @@ A builder skill with no "Review checklist" section is not a standard. When the c
 
 Every mash-review skill uses this definition.
 
-- The main worktree is the first `worktree` entry of `git worktree list --porcelain`: where the repository was cloned. Escape files go there because a linked worktree is often deleted after its branch is pushed.
+- The main worktree is the first `worktree` entry of `git worktree list --porcelain`: where the repository was cloned. Escape files go there because a linked worktree is often deleted after its branch is pushed. Outside a bare repository, the recommended setup is that git ignores `.mash-review/` (a line in `.git/info/exclude`), so a background session adds a file without a commit, and no file lands in the commits of other work.
 - In a bare repository a `bare` line follows that entry, and it names the git directory. Use the top folder of the current worktree (`git rev-parse --show-toplevel`). Each worktree then has its own `.mash-review/escapes/`: when you write an escape file there, say that it must be committed before the worktree is removed. `git worktree remove` deletes a `.mash-review/` that `info/exclude` lists without a warning.
 - `.git/info/exclude` means the `info/exclude` file in the folder that `git rev-parse --git-common-dir` names.
+- **A refused write to the main worktree.** Claude Code can refuse a write to the main worktree from a linked worktree: it isolates a background session that runs in its own worktree (`claude --bg -w`). Then write the same relative path (`.mash-review/escapes/<file>`) in the current worktree (`git rev-parse --show-toplevel`), with the edit tool, never through a shell command. The report heading is then `Escapes recorded (this worktree, copy to the main worktree):`. Whoever started the session copies the file to the main worktree before the worktree is removed; a session with no such coordinator loses the file with the worktree. This fallback is only for a refused write to the main worktree with no user present. With a user present, a no at the permission prompt means: write nothing, and continue. Do not stage or commit the fallback file; when the path is tracked in the current worktree, or git does not ignore it, add to its report line that the branch's commits must leave it out. Any other refusal, or a refused write in the current worktree too: write nothing more, and list the escape in the `Escapes to record:` block.
+- The readers (the review summary, `add-standard`, and the `forge` skill of mash-workbench) read the main worktree only, and say so in one line: "Read the escape files of the main worktree only; files in a linked worktree count once copied there."
 
 ## Grouping
 
@@ -35,7 +37,7 @@ Every mash-review skill uses this definition.
 
 ## Working-tree mode
 
-The change is the base against the working tree: the reviewer runs `git diff --no-ext-diff --function-context <base> -- ':(top)' ':(top,exclude).mash-review' ':(top,exclude).claude/worktrees'`. List the untracked files for the prompt with `git status --porcelain --untracked-files=all`, leaving out `.mash-review/` and `.claude/worktrees/`, as paths from the top folder of the repository (`git rev-parse --show-toplevel`). Write no snapshot, stash or temporary file: with no user present, Claude Code refuses commands that write (`git stash create`, a redirect to a file), and read-only git runs.
+The change is the base against the working tree: the reviewer runs `git diff --no-ext-diff --function-context <base> -- ':(top)' ':(top,exclude).mash-review' ':(top,exclude).mash-workbench' ':(top,exclude).claude/worktrees'`. List the untracked files for the prompt with `git status --porcelain --untracked-files=all`, leaving out `.mash-review/`, `.mash-workbench/` and `.claude/worktrees/`, as paths from the top folder of the repository (`git rev-parse --show-toplevel`). Write no snapshot, stash or temporary file: with no user present, Claude Code refuses commands that write (`git stash create`, a redirect to a file), and read-only git runs.
 
 ## Check commands
 
@@ -48,7 +50,7 @@ The change is the base against the working tree: the reviewer runs `git diff --n
 
 In this order:
 
-1. The range `<base>...HEAD`; or "working-tree mode, base `<base>`: run `git diff --no-ext-diff --function-context <base> -- ':(top)' ':(top,exclude).mash-review' ':(top,exclude).claude/worktrees'`"; or, for a re-review, the diff command from "Re-review".
+1. The range `<base>...HEAD`; or "working-tree mode, base `<base>`: run `git diff --no-ext-diff --function-context <base> -- ':(top)' ':(top,exclude).mash-review' ':(top,exclude).mash-workbench' ':(top,exclude).claude/worktrees'`"; or, for a re-review, the diff command from "Re-review".
 2. The base, and "two or more commits: read `git log <base>..HEAD`" when that is so.
 3. The intent, in one to three sentences.
 4. The check results, "no automated checks ran", or **Checks red** with the failures.
@@ -62,8 +64,8 @@ Do not paste the diff: each reviewer runs `git diff` itself, and pasted text cos
 
 Only on request, after a fix. Start only the reviewers that found something, with the same standards, the same models, and their earlier findings.
 
-- The fix is committed: the diff is `git diff --no-ext-diff --function-context <noted commit id> HEAD -- ':(top)' ':(top,exclude).mash-review' ':(top,exclude).claude/worktrees'`.
-- The fix is not committed: `git diff --no-ext-diff --function-context <noted commit id> -- ':(top)' ':(top,exclude).mash-review' ':(top,exclude).claude/worktrees'`, plus untracked files: in working-tree mode every untracked file again (with the same exclusions), because the first change can hold untracked files the fix edited; in "only the commits" mode only the ones that are not on the list noted in step 1.
+- The fix is committed: the diff is `git diff --no-ext-diff --function-context <noted commit id> HEAD -- ':(top)' ':(top,exclude).mash-review' ':(top,exclude).mash-workbench' ':(top,exclude).claude/worktrees'`.
+- The fix is not committed: `git diff --no-ext-diff --function-context <noted commit id> -- ':(top)' ':(top,exclude).mash-review' ':(top,exclude).mash-workbench' ':(top,exclude).claude/worktrees'`, plus untracked files: in working-tree mode every untracked file again (with the same exclusions), because the first change can hold untracked files the fix edited; in "only the commits" mode only the ones that are not on the list noted in step 1.
 
 The diff can hold more than the fix: the first change in working-tree mode, the first change committed together with the fix, or uncommitted work the user left out in "only the commits" mode. Tell the reviewer to check its earlier findings first, and to report only on the fix and those findings.
 
@@ -77,8 +79,8 @@ In the terminal only. With no user present, the same content goes in the final r
 2. The findings: Critical, Important and Minor, each with `path:line` and its standard.
 3. The checks line: the results, **Unchecked**, or **Checks red**. In "only the commits" mode with uncommitted changes, add that the checks ran on the working tree.
 4. Pre-existing findings, ready to file as issues. File nothing.
-5. Escapes: the ones recorded and where; the waiting escape files in `<main worktree>/.mash-review/escapes/` ("Main worktree") by topic (count the `.md` files, not `processed/`); with no user present, the block **Escapes to record (confirm where)** that `record-escape` gave.
-6. Offers, each done only on a yes: a review standard (add-standard) for a kind of code with no standard; an instruction-file line for the check commands. Topics with three or more waiting files are in the escapes list of item 5 as a reminder; the offer itself comes from `record-escape` when a write brings a topic to exactly 3 or 5.
+5. Escapes: one line `Fixed escape: yes (recorded)` or `Fixed escape: no (<reason>)` for step 3, so a skipped step is visible (`no (the change fixes no bug a review passed)` is a reason). Then the files recorded in this review and where; then the waiting escape files in `<main worktree>/.mash-review/escapes/` ("Main worktree"; count the `.md` files, not `processed/`), in two lists: by standard (files that name a standard wait for `add-standard` to add them to it) and by topic (files with `standard: none`, or no `standard:` line); then the line that says the main worktree only was read; then, when `record-escape` gave them, its `Escapes recorded (this worktree, copy to the main worktree):` and `Escapes to record:` blocks.
+6. Offers, only with a user present, each done only on a yes: a review standard (add-standard) for a kind of code with no standard; the waiting files that name a standard, as checklist lines of it (add-standard); an instruction-file line for the check commands. Topics with three or more waiting files are in the escapes list of item 5 as a reminder; the offer itself comes from `record-escape` when a write brings a topic to exactly 3 or 5.
 7. Migration hint: when `.claude/reviewers.toml` exists in the current worktree, or untracked old escape files exist in `.claude/mash-workbench/escapes/` of the main worktree, "This project still has review-routing files. Run `/mash-review:migrate`."
 8. The fix path: when the user asked for fixes, say which builder skill each finding's standard names.
 
