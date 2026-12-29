@@ -1,4 +1,4 @@
 ---
 type: regex
-pattern: 'Escapes to record \(confirm where\)\**:?[\s\S]*pull/7'
+pattern: 'Escapes recorded:?\**[\s\S]*\.mash-review/escapes/'
 ---
